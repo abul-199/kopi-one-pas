@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Cek tiket{% endblock %}
+{% block content %}
+<h1>Cek tiket</h1>
+<form method="get" class="card">
+  <div class="row">
+    <label style="margin:0">Kode tiket
+      <input type="text" name="kode" value="{{ kode }}" placeholder="KO2-XXXXXX" autocomplete="off" autocapitalize="characters" autofocus>
+    </label>
+    <button class="btn" type="submit">Cari</button>
+  </div>
+  <p class="muted" style="margin:.7rem 0 0">Scanner barcode USB bisa dipakai langsung di kolom ini.</p>
+</form>
+
+
+<section class="card">
+  <h2>Scan QR</h2>
+  <div class="row" style="margin-bottom:.8rem">
+    <button class="btn" type="button" id="btn-kamera">Buka kamera</button>
+    <button class="btn abu" type="button" id="btn-berhenti" hidden>Tutup kamera</button>
+    <label class="btn abu" style="margin:0;cursor:pointer">Pilih foto QR
+      <input type="file" id="berkas" accept="image/*" hidden>
+    </label>
+  </div>
+  <div id="pembaca" style="max-width:360px"></div>
+  <p id="info-scan" class="muted" style="margin:.6rem 0 0" aria-live="polite">
+    Kamera hanya jalan di localhost atau alamat https.</p>
+</section>
+
+{% if kode and not tiket %}
+  <div class="flash err">Kode {{ kode }} tidak ditemukan.</div>
+{% endif %}
+
+{% if tiket %}
+<section class="card hasil {{ 'dipakai' if tiket.sudah_masuk }}">
+  <h2>{{ tiket.nama }}</h2>
+  <p style="margin:0 0 .6rem">
+    {{ tiket.hari }}, sesi {{ tiket.sesi|lower }}
+    <span class="pill {{ 'vip' if tiket.jenis=='VIP' else 'reg' }}">{{ tiket.jenis }}</span>
+    <span class="muted">{{ tiket.kode }}</span>
+  </p>
+  <p style="margin:0 0 1rem">
+    {% if tiket.sudah_masuk %}
+      <span class="pill no">Sudah masuk {{ tiket.waktu_masuk|wib }}</span>
+    {% else %}
+      <span class="pill ok">Belum dipakai</span>
+    {% endif %}
+    {% if tiket.jenis=='VIP' %}<span class="pill vip">Voucher minuman: {{ tiket.minuman_sisa }} tersisa</span>{% endif %}
+  </p>
+  <div class="row">
+    {% if not tiket.sudah_masuk %}
+    <form method="post" action="{{ url_for('masuk', kode=tiket.kode) }}" style="margin:0">
+      <button class="btn" type="submit">Izinkan masuk</button>
+    </form>
+    {% endif %}
+    {% if tiket.jenis=='VIP' and tiket.minuman_sisa > 0 %}
+    <form method="post" action="{{ url_for('minuman', kode=tiket.kode) }}" style="margin:0">
+      <button class="btn krem" type="submit">Beri 1 minuman</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+const tujuan = {{ url_for('cek')|tojson }};
+const info = document.getElementById('info-scan');
+const btnKamera = document.getElementById('btn-kamera');
+const btnBerhenti = document.getElementById('btn-berhenti');
+const berkas = document.getElementById('berkas');
+let pembaca = null;
+
+function bukaTiket(teks) {
+  const kode = teks.trim().toUpperCase();
+  location.href = tujuan + '?kode=' + encodeURIComponent(kode);
+}
+
+async function tutupKamera() {
+  if (pembaca && pembaca.isScanning) await pembaca.stop();
+  btnBerhenti.hidden = true;
+  btnKamera.hidden = false;
+}
+
+btnKamera.addEventListener('click', async function () {
+  if (!window.Html5Qrcode) { info.textContent = 'Library scan gagal dimuat. Cek koneksi internet.'; return; }
+  pembaca = pembaca || new Html5Qrcode('pembaca');
+  try {
+    await pembaca.start({ facingMode: 'environment' }, { fps: 10, qrbox: 240 }, function (hasil) {
+      tutupKamera();
+      bukaTiket(hasil);
+    });
+    btnKamera.hidden = true;
+    btnBerhenti.hidden = false;
+    info.textContent = 'Arahkan kamera ke QR tiket.';
+  } catch (err) {
+    info.textContent = 'Kamera tidak bisa dibuka. Izinkan akses kamera, dan pakai localhost atau https.';
+  }
+});
+
+btnBerhenti.addEventListener('click', tutupKamera);
+
+berkas.addEventListener('change', async function () {
+  const file = berkas.files[0];
+  if (!file) return;
+  if (!window.Html5Qrcode) { info.textContent = 'Library scan gagal dimuat. Cek koneksi internet.'; return; }
+  pembaca = pembaca || new Html5Qrcode('pembaca');
+  try {
+    await tutupKamera();
+    const hasil = await pembaca.scanFile(file, false);
+    bukaTiket(hasil);
+  } catch (err) {
+    info.textContent = 'QR tidak terbaca di foto itu. Coba foto yang lebih jelas dan tidak buram.';
+  }
+  berkas.value = '';
+});
+</script>
+{% endblock %}

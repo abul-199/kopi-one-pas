@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Terjadi masalah{% endblock %}
+{% block content %}
+<h1>Database belum bisa diakses</h1>
+<div class="card">
+  <p>Periksa hal berikut:</p>
+  <p>1. SUPABASE_URL dan SUPABASE_SERVICE_KEY sudah benar.<br>
+     2. File schema.sql sudah dijalankan di SQL Editor Supabase.<br>
+     3. Proyek Supabase tidak sedang dijeda (paused).</p>
+  <p class="muted">Detail: {{ pesan }}</p>
+  <a class="btn" href="{{ url_for('jual_form') }}">Coba lagi</a>
+</div>
+{% endblock %}

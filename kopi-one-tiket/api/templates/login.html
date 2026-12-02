@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Masuk{% endblock %}
+{% block content %}
+<div class="login">
+  <h1>Kopi One<br>Season 2</h1>
+  <p class="muted">Sistem tiket panitia, SMKN 1 Lubuk Pakam.</p>
+  {% if belum_diatur %}<div class="flash err">ADMIN_PASSWORD belum diisi di environment variable.</div>{% endif %}
+  <form method="post" class="card">
+    <label>Password panitia
+      <input type="password" name="password" required autofocus autocomplete="current-password">
+    </label>
+    <button class="btn besar" type="submit">Masuk</button>
+  </form>
+</div>
+{% endblock %}

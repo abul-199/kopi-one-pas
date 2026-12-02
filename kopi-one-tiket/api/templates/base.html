@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Kopi One{% endblock %} - Kopi One Season 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --kertas:#edf0e8; --putih:#fbfcf8; --tinta:#1c2b25; --redup:#5d6b64; --garis:#cfd6c9;
+  --kopi:#5a3522; --krema:#f0b23e; --hijau:#2f6b4f; --merah:#b3412b;
+  --disp:"Bricolage Grotesque",system-ui,sans-serif; --body:"Figtree",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--kertas);color:var(--tinta);font:16px/1.55 var(--body)}
+h1,h2,h3{font-family:var(--disp);line-height:1.1;margin:0 0 .6em;letter-spacing:-.01em}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);font-weight:800}
+h2{font-size:1.35rem;font-weight:700}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--krema);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:1.25rem 1rem 4rem}
+.top{background:var(--tinta);color:var(--kertas)}
+.top .in{max-width:960px;margin:0 auto;padding:.7rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.brand{font:800 1.3rem var(--disp);text-decoration:none;color:var(--krema);margin-right:auto}
+.brand small{font:500 .8rem var(--body);color:#aab8af;margin-left:.4rem}
+.top nav{display:flex;gap:.25rem;flex-wrap:wrap}
+.top nav a{padding:.45rem .8rem;border-radius:.6rem;text-decoration:none;font-weight:600;color:#d6dfd8}
+.top nav a:hover{background:#2b3d34}
+.top nav a.on{background:var(--krema);color:var(--tinta)}
+.top form{margin:0}
+.link{background:none;border:0;color:#aab8af;font:inherit;cursor:pointer;padding:.45rem .6rem}
+.card{background:var(--putih);border:1px solid var(--garis);border-radius:1rem;padding:1.25rem;margin-bottom:1.25rem}
+label{display:block;font-weight:600;margin-bottom:1rem}
+input[type=text],input[type=password],input[type=number]{width:100%;margin-top:.35rem;padding:.75rem .85rem;font:inherit;
+  border:1.5px solid var(--garis);border-radius:.6rem;background:#fff;color:var(--tinta)}
+input[type=text]:focus,input[type=password]:focus,input[type=number]:focus{border-color:var(--hijau)}
+fieldset{border:0;padding:0;margin:0 0 1rem}
+legend{font-weight:600;padding:0;margin-bottom:.35rem}
+.seg{display:flex;flex-wrap:wrap;gap:.5rem}
+.seg label{margin:0;flex:1 1 7rem}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;padding:.7rem .8rem;border:1.5px solid var(--garis);border-radius:.6rem;background:#fff;
+  cursor:pointer;font-weight:600;transition:background .15s,border-color .15s}
+.seg input:checked+span{background:var(--tinta);border-color:var(--tinta);color:var(--krema)}
+.seg input:focus-visible+span{outline:3px solid var(--krema);outline-offset:2px}
+.btn{display:inline-block;border:0;border-radius:.7rem;padding:.8rem 1.3rem;font:700 1rem var(--body);cursor:pointer;
+  background:var(--hijau);color:#fff;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.krem{background:var(--krema);color:var(--tinta)}
+.btn.abu{background:#fff;color:var(--tinta);border:1.5px solid var(--garis)}
+.btn.merah{background:var(--merah)}
+.btn.besar{width:100%;padding:1rem;font-size:1.1rem}
+.flash{padding:.8rem 1rem;border-radius:.7rem;margin-bottom:1rem;font-weight:600}
+.flash.ok{background:#d9eddf;color:#17492f}
+.flash.err{background:#f6dcd5;color:#7a2514}
+.muted{color:var(--redup)}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:1rem 1.1rem;margin:0 0 1rem;
+  background:var(--tinta);color:var(--kertas);border-radius:.8rem}
+.total b{font:800 2rem var(--disp);color:var(--krema)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:.6rem .5rem;border-bottom:1px solid var(--garis);vertical-align:middle}
+th{font-weight:700;color:var(--redup);font-size:.9rem}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem;margin-bottom:1.25rem}
+.stat div{background:var(--putih);border:1px solid var(--garis);border-radius:.9rem;padding:.9rem 1rem}
+.stat b{display:block;font:800 1.6rem var(--disp)}
+.stat span{color:var(--redup);font-size:.9rem}
+.pill{display:inline-block;padding:.1rem .6rem;border-radius:99px;font-size:.85rem;font-weight:700}
+.pill.vip{background:var(--krema);color:var(--tinta)}
+.pill.reg{background:#dfe6dc;color:var(--tinta)}
+.pill.ok{background:#d9eddf;color:#17492f}
+.pill.no{background:#f6dcd5;color:#7a2514}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 auto}
+.row .btn{flex:0 0 auto}
+.stepper{display:flex;gap:.5rem;align-items:center}
+.stepper button{width:3rem;height:3rem;border-radius:.6rem;border:1.5px solid var(--garis);background:#fff;font:700 1.4rem var(--body);cursor:pointer}
+.stepper input{text-align:center;margin:0;width:5rem}
+
+/* tiket */
+.tiket{display:grid;grid-template-columns:1fr auto;background:var(--putih);border:1px solid var(--garis);border-radius:1rem;
+  margin-bottom:1rem;position:relative;overflow:hidden;break-inside:avoid}
+.tiket .kiri{padding:1.1rem 1.25rem}
+.tiket .kiri h3{font-size:1.4rem;margin-bottom:.2rem}
+.tiket .kode{font:800 1.6rem var(--disp);letter-spacing:.06em;color:var(--kopi)}
+.tiket .kanan{display:flex;align-items:center;justify-content:center;padding:1rem 1.25rem;background:var(--tinta);position:relative}
+.tiket .kanan::before{content:"";position:absolute;left:-1px;top:0;bottom:0;width:0;border-left:3px dashed var(--kertas)}
+.tiket .qr{background:#fff;padding:6px;border-radius:6px;line-height:0}
+.tiket.vip .kiri{border-left:8px solid var(--krema)}
+.hasil{border-left:10px solid var(--hijau)}
+.hasil.dipakai{border-left-color:var(--merah)}
+.login{max-width:380px;margin:12vh auto 0}
+@media(max-width:560px){.tiket{grid-template-columns:1fr}.tiket .kanan::before{left:0;right:0;top:-1px;bottom:auto;width:auto;border-left:0;border-top:3px dashed var(--kertas)}}
+@media print{
+  .no-print,.top{display:none!important}
+  body{background:#fff}.wrap{padding:0}
+  .tiket{border:1px solid #000}.tiket .kanan{background:#fff;border-left:2px dashed #000}.tiket .kanan::before{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+{% if session.get('admin') %}
+<header class="top no-print"><div class="in">
+  <a class="brand" href="{{ url_for('jual_form') }}">Kopi One<small>Season 2</small></a>
+  <nav aria-label="Menu utama">
+    <a href="{{ url_for('jual_form') }}" class="{{ 'on' if request.endpoint=='jual_form' }}">Jual tiket</a>
+    <a href="{{ url_for('cek') }}" class="{{ 'on' if request.endpoint=='cek' }}">Cek tiket</a>
+    <a href="{{ url_for('laporan') }}" class="{{ 'on' if request.endpoint=='laporan' }}">Laporan</a>
+    <a href="{{ url_for('harga') }}" class="{{ 'on' if request.endpoint=='harga' }}">Harga</a>
+  </nav>
+  <form method="post" action="{{ url_for('logout') }}"><button class="link" type="submit">Keluar</button></form>
+</div></header>
+{% endif %}
+<main class="wrap">
+  {% with pesan = get_flashed_messages(with_categories=true) %}
+    {% for kat, isi in pesan %}<div class="flash {{ kat }}" role="status">{{ isi }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Tiket {{ tiket[0].nama }}{% endblock %}
+{% block content %}
+<div class="no-print">
+  <h1>Tiket siap</h1>
+  <div class="total"><span>{{ tiket|length }} tiket untuk {{ tiket[0].nama }}</span><b>{{ total|rp }}</b></div>
+  <p class="row" style="margin-bottom:1.25rem">
+    <button class="btn" onclick="window.print()" type="button">Cetak tiket</button>
+    <a class="btn krem" href="{{ url_for('jual_form') }}">Jual lagi</a>
+  </p>
+</div>
+
+{% for t in tiket %}
+<article class="tiket {{ 'vip' if t.jenis=='VIP' }}">
+  <div class="kiri">
+    <h3>Kopi One Season 2</h3>
+    <div class="muted">SMKN 1 Lubuk Pakam</div>
+    <p style="margin:.7rem 0 .3rem"><b>{{ t.nama }}</b></p>
+    <div>{{ t.hari }}, sesi {{ t.sesi|lower }}
+      <span class="pill {{ 'vip' if t.jenis=='VIP' else 'reg' }}">{{ t.jenis }}</span></div>
+    {% if t.jenis=='VIP' %}<div class="muted">Termasuk 2 minuman</div>{% endif %}
+    <div class="kode" style="margin-top:.6rem">{{ t.kode }}</div>
+    <div class="muted">{{ t.harga|rp }}</div>
+  </div>
+  <div class="kanan"><div class="qr" data-kode="{{ t.kode }}"></div></div>
+</article>
+{% endfor %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+document.querySelectorAll('.qr').forEach(el => {
+  if (window.QRCode) new QRCode(el, {text: el.dataset.kode, width: 110, height: 110});
+  else el.parentElement.style.display = 'none';
+});
+</script>
+{% endblock %}

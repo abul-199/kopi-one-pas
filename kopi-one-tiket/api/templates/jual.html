@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Jual tiket{% endblock %}
+{% block content %}
+<h1>Jual tiket</h1>
+<form method="post" action="{{ url_for('jual') }}" class="card" id="form-jual">
+  <label>Nama pembeli
+    <input type="text" name="nama" required maxlength="60" autocomplete="off" autofocus>
+  </label>
+
+  <fieldset>
+    <legend>Hari</legend>
+    <div class="seg">
+      {% for h in hari_list %}
+      <label><input type="radio" name="hari" value="{{ h }}" {{ 'checked' if loop.first }}><span>{{ h }}</span></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Sesi</legend>
+    <div class="seg">
+      {% for s in sesi_list %}
+      <label><input type="radio" name="sesi" value="{{ s }}" {{ 'checked' if loop.first }}><span>{{ s }}</span></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Jenis tiket</legend>
+    <div class="seg">
+      <label><input type="radio" name="jenis" value="Reguler" checked><span>Reguler</span></label>
+      <label><input type="radio" name="jenis" value="VIP"><span>VIP (+{{ vip|rp }}, 2 minuman)</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Jumlah</legend>
+    <div class="stepper">
+      <button type="button" id="kurang" aria-label="Kurangi">-</button>
+      <input type="number" name="jumlah" id="jumlah" min="1" max="20" value="1" inputmode="numeric">
+      <button type="button" id="tambah" aria-label="Tambah">+</button>
+    </div>
+  </fieldset>
+
+  <div class="total" aria-live="polite">
+    <span id="rincian">-</span>
+    <b id="total">Rp0</b>
+  </div>
+  <button class="btn besar krem" type="submit">Simpan dan buat tiket</button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const HARGA = {{ harga_map|tojson }};
+const VIP = {{ vip }};
+const f = document.getElementById('form-jual');
+const rp = n => 'Rp' + n.toLocaleString('id-ID');
+function hitung(){
+  const hari = f.hari.value, sesi = f.sesi.value, jenis = f.jenis.value;
+  const jml = Math.max(1, Math.min(20, parseInt(f.jumlah.value) || 1));
+  const dasar = HARGA[hari + '|' + sesi] ?? 0;
+  const satuan = dasar + (jenis === 'VIP' ? VIP : 0);
+  document.getElementById('rincian').textContent = jml + ' x ' + rp(satuan) + ' (' + hari + ', ' + sesi + ', ' + jenis + ')';
+  document.getElementById('total').textContent = rp(satuan * jml);
+}
+f.addEventListener('change', hitung);
+f.addEventListener('input', hitung);
+document.getElementById('kurang').onclick = () => { f.jumlah.value = Math.max(1, (parseInt(f.jumlah.value)||1) - 1); hitung(); };
+document.getElementById('tambah').onclick = () => { f.jumlah.value = Math.min(20, (parseInt(f.jumlah.value)||1) + 1); hitung(); };
+hitung();
+</script>
+{% endblock %}
