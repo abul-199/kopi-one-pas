@@ -1,47 +1,48 @@
 {% extends "base.html" %}
 {% block title %}Laporan{% endblock %}
 {% block content %}
-<h1>Laporan penjualan</h1>
-<div class="stat">
+<h1 class="judul">Laporan</h1>
+<p class="lead">Ringkasan penjualan dan kehadiran, diperbarui setiap halaman dibuka.</p>
+
+<div class="angka">
   <div><b>{{ pendapatan|rp }}</b><span>Total pendapatan</span></div>
   <div><b>{{ total }}</b><span>Tiket terjual</span></div>
   <div><b>{{ masuk }}</b><span>Sudah masuk</span></div>
-  <div><b>{{ vip }}</b><span>Tiket VIP ({{ minuman_keluar }} dari {{ vip * 2 }} minuman diberikan)</span></div>
+  <div><b>{{ vip }}</b><span>Tiket VIP, {{ minuman_keluar }} dari {{ vip * 2 }} minuman diberikan</span></div>
 </div>
 
-<section class="card">
-  <h2>Per hari dan sesi</h2>
-  <div class="scroll"><table>
-    <thead><tr><th>Hari</th><th>Sesi</th><th class="n">Reguler</th><th class="n">VIP</th><th class="n">Masuk</th><th class="n">Pendapatan</th></tr></thead>
-    <tbody>
-    {% for b in baris %}
-      <tr><td>{{ b.hari }}</td><td>{{ b.sesi }}</td><td class="n">{{ b.reguler }}</td><td class="n">{{ b.vip }}</td>
-          <td class="n">{{ b.masuk }}</td><td class="n">{{ b.pendapatan|rp }}</td></tr>
-    {% endfor %}
-    </tbody>
-  </table></div>
-</section>
+<hr class="garis-api">
 
-<section class="card">
-  <div class="row" style="align-items:center;margin-bottom:.5rem">
-    <h2 style="margin:0">30 tiket terbaru</h2>
-    <a class="btn abu" href="{{ url_for('laporan_csv') }}">Unduh semua (CSV)</a>
-  </div>
-  {% if terbaru %}
-  <div class="scroll"><table>
-    <thead><tr><th>Kode</th><th>Nama</th><th>Hari / sesi</th><th>Jenis</th><th class="n">Harga</th><th>Dibeli</th><th>Masuk</th></tr></thead>
-    <tbody>
-    {% for t in terbaru %}
-      <tr><td><a href="{{ url_for('cek', kode=t.kode) }}">{{ t.kode }}</a></td><td>{{ t.nama }}</td>
-          <td>{{ t.hari }}, {{ t.sesi }}</td>
-          <td><span class="pill {{ 'vip' if t.jenis=='VIP' else 'reg' }}">{{ t.jenis }}</span></td>
-          <td class="n">{{ t.harga|rp }}</td><td>{{ t.dibuat_pada|wib }}</td>
-          <td>{{ 'Ya' if t.sudah_masuk else '-' }}</td></tr>
-    {% endfor %}
-    </tbody>
-  </table></div>
-  {% else %}
-  <p class="muted">Belum ada tiket terjual. Mulai dari menu Jual tiket.</p>
-  {% endif %}
-</section>
+<h2>Per hari dan sesi</h2>
+{% set maks = (baris|map(attribute='pendapatan')|list + [1])|max %}
+{% for b in baris %}
+<div class="batang">
+  <div class="nm">{{ b.hari }}, {{ b.sesi|lower }}<small>{{ b.reguler }} reguler, {{ b.vip }} VIP, {{ b.masuk }} masuk</small></div>
+  <div class="trek" role="img" aria-label="Pendapatan {{ b.pendapatan|rp }}"><i style="width:{{ (b.pendapatan * 100 / maks)|round(1) }}%"></i></div>
+  <div class="rp">{{ b.pendapatan|rp }}</div>
+</div>
+{% endfor %}
+
+<hr class="garis-api">
+
+<div class="kepala-baris">
+  <h2>30 tiket terbaru</h2>
+  <a class="btn hantu" href="{{ url_for('laporan_csv') }}">Unduh semua (CSV)</a>
+</div>
+{% if terbaru %}
+<div class="gulung"><table>
+  <thead><tr><th>Kode</th><th>Nama</th><th>Hari dan sesi</th><th>Jenis</th><th class="n">Harga</th><th>Dibeli</th><th>Masuk</th></tr></thead>
+  <tbody>
+  {% for t in terbaru %}
+    <tr><td><a href="{{ url_for('cek', kode=t.kode) }}" style="color:var(--emas)">{{ t.kode }}</a></td><td>{{ t.nama }}</td>
+        <td>{{ t.hari }}, {{ t.sesi }}</td>
+        <td><span class="pil {{ 'vip' if t.jenis=='VIP' else 'reg' }}">{{ t.jenis }}</span></td>
+        <td class="n">{{ t.harga|rp }}</td><td>{{ t.dibuat_pada|wib }}</td>
+        <td>{{ 'Ya' if t.sudah_masuk else '-' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="redup">Belum ada tiket terjual. Mulai dari menu Jual.</p>
+{% endif %}
 {% endblock %}

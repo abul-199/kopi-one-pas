@@ -1,21 +1,20 @@
 {% extends "base.html" %}
 {% block title %}Atur harga{% endblock %}
 {% block content %}
-<h1>Atur harga</h1>
-<form method="post" class="card">
-  <div class="scroll"><table>
-    <thead><tr><th>Hari</th><th>Sesi</th><th class="n">Harga tiket reguler</th></tr></thead>
-    <tbody>
-    {% for r in rows %}
-      <tr><td>{{ r.hari }}</td><td>{{ r.sesi }}</td>
-          <td class="n"><input type="number" name="h_{{ r.id }}" value="{{ r.harga }}" min="0" step="1000" style="width:9rem;margin:0;text-align:right"></td></tr>
-    {% endfor %}
-    </tbody>
-  </table></div>
-  <label style="margin-top:1.25rem">Tambahan untuk VIP (dapat 2 minuman)
-    <input type="number" name="vip" value="{{ vip }}" min="0" step="1000" style="max-width:12rem">
-  </label>
-  <button class="btn" type="submit">Simpan harga</button>
-  <p class="muted">Tiket yang sudah terjual tidak berubah. Harga baru berlaku untuk penjualan berikutnya.</p>
+<h1 class="judul">Atur harga</h1>
+<p class="lead">Harga baru berlaku untuk penjualan berikutnya. Tiket yang sudah terjual tidak berubah.</p>
+
+<form method="post" style="max-width:34rem">
+  {% for r in rows %}
+  <div class="baris-harga">
+    <label for="h_{{ r.id }}" style="margin:0"><b>{{ r.hari }}</b>, <span class="redup">{{ r.sesi|lower }}</span></label>
+    <input id="h_{{ r.id }}" type="number" name="h_{{ r.id }}" value="{{ r.harga }}" min="0" step="1000">
+  </div>
+  {% endfor %}
+  <div class="baris-harga" style="margin-top:1.4rem;border-bottom:0">
+    <label for="vip" style="margin:0"><b>Tambahan VIP</b><br><span class="redup">dapat 2 minuman</span></label>
+    <input id="vip" type="number" name="vip" value="{{ vip }}" min="0" step="1000">
+  </div>
+  <button class="btn" type="submit" style="margin-top:1.6rem">Simpan harga</button>
 </form>
 {% endblock %}

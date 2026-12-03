@@ -1,53 +1,45 @@
 {% extends "base.html" %}
 {% block title %}Cek tiket{% endblock %}
 {% block content %}
-<h1>Cek tiket</h1>
-<form method="get" class="card">
-  <div class="row">
-    <label style="margin:0">Kode tiket
-      <input type="text" name="kode" value="{{ kode }}" placeholder="KO2-XXXXXX" autocomplete="off" autocapitalize="characters" autofocus>
-    </label>
-    <button class="btn" type="submit">Cari</button>
-  </div>
-  <p class="muted" style="margin:.7rem 0 0">Scanner barcode USB bisa dipakai langsung di kolom ini.</p>
+<h1 class="judul">Cek tiket</h1>
+<p class="lead">Scan QR atau ketik kodenya. Satu tiket hanya bisa dipakai masuk satu kali.</p>
+
+<form method="get" class="cari">
+  <label class="isian">Kode tiket
+    <input type="text" name="kode" value="{{ kode }}" placeholder="KO2-XXXXXX" autocomplete="off" autocapitalize="characters" autofocus>
+  </label>
+  <button class="btn" type="submit">Cari tiket</button>
 </form>
 
-
-<section class="card">
-  <h2>Scan QR</h2>
-  <div class="row" style="margin-bottom:.8rem">
-    <button class="btn" type="button" id="btn-kamera">Buka kamera</button>
-    <button class="btn abu" type="button" id="btn-berhenti" hidden>Tutup kamera</button>
-    <label class="btn abu" style="margin:0;cursor:pointer">Pilih foto QR
-      <input type="file" id="berkas" accept="image/*" hidden>
-    </label>
-  </div>
-  <div id="pembaca" style="max-width:360px"></div>
-  <p id="info-scan" class="muted" style="margin:.6rem 0 0" aria-live="polite">
-    Kamera hanya jalan di localhost atau alamat https.</p>
-</section>
+<div class="aksi" style="margin-top:1.4rem;margin-bottom:.4rem">
+  <button class="btn hantu" type="button" id="btn-kamera">Buka kamera</button>
+  <button class="btn hantu" type="button" id="btn-berhenti" hidden>Tutup kamera</button>
+  <label class="btn hantu" style="cursor:pointer">Pilih foto QR
+    <input type="file" id="berkas" accept="image/*" hidden>
+  </label>
+</div>
+<div id="pembaca"></div>
+<p id="info-scan" class="redup" style="margin:.6rem 0 0" aria-live="polite">Kamera hanya jalan di localhost atau alamat https. Scanner USB bisa langsung mengisi kolom kode.</p>
 
 {% if kode and not tiket %}
-  <div class="flash err">Kode {{ kode }} tidak ditemukan.</div>
+  <div class="kabar err" style="margin-top:2rem">Kode {{ kode }} tidak ditemukan. Periksa lagi penulisannya.</div>
 {% endif %}
 
 {% if tiket %}
-<section class="card hasil {{ 'dipakai' if tiket.sudah_masuk }}">
+<section class="hasil {{ 'dipakai' if tiket.sudah_masuk }}">
+  <div class="status">{{ 'Sudah dipakai' if tiket.sudah_masuk else 'Tiket sah' }}</div>
   <h2>{{ tiket.nama }}</h2>
-  <p style="margin:0 0 .6rem">
-    {{ tiket.hari }}, sesi {{ tiket.sesi|lower }}
-    <span class="pill {{ 'vip' if tiket.jenis=='VIP' else 'reg' }}">{{ tiket.jenis }}</span>
-    <span class="muted">{{ tiket.kode }}</span>
-  </p>
-  <p style="margin:0 0 1rem">
+  <div class="redup">{{ tiket.hari }}, sesi {{ tiket.sesi|lower }} - {{ tiket.kode }}</div>
+  <div class="info">
+    <span class="pil {{ 'vip' if tiket.jenis=='VIP' else 'reg' }}">{{ tiket.jenis }}</span>
     {% if tiket.sudah_masuk %}
-      <span class="pill no">Sudah masuk {{ tiket.waktu_masuk|wib }}</span>
+      <span class="pil merah">Masuk {{ tiket.waktu_masuk|wib }}</span>
     {% else %}
-      <span class="pill ok">Belum dipakai</span>
+      <span class="pil hijau">Belum dipakai</span>
     {% endif %}
-    {% if tiket.jenis=='VIP' %}<span class="pill vip">Voucher minuman: {{ tiket.minuman_sisa }} tersisa</span>{% endif %}
-  </p>
-  <div class="row">
+    {% if tiket.jenis=='VIP' %}<span class="pil vip">Voucher minuman: {{ tiket.minuman_sisa }} tersisa</span>{% endif %}
+  </div>
+  <div class="aksi">
     {% if not tiket.sudah_masuk %}
     <form method="post" action="{{ url_for('masuk', kode=tiket.kode) }}" style="margin:0">
       <button class="btn" type="submit">Izinkan masuk</button>
@@ -55,7 +47,7 @@
     {% endif %}
     {% if tiket.jenis=='VIP' and tiket.minuman_sisa > 0 %}
     <form method="post" action="{{ url_for('minuman', kode=tiket.kode) }}" style="margin:0">
-      <button class="btn krem" type="submit">Beri 1 minuman</button>
+      <button class="btn hantu" type="submit">Beri 1 minuman</button>
     </form>
     {% endif %}
   </div>

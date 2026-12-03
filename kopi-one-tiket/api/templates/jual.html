@@ -1,53 +1,69 @@
 {% extends "base.html" %}
 {% block title %}Jual tiket{% endblock %}
 {% block content %}
-<h1>Jual tiket</h1>
-<form method="post" action="{{ url_for('jual') }}" class="card" id="form-jual">
-  <label>Nama pembeli
-    <input type="text" name="nama" required maxlength="60" autocomplete="off" autofocus>
-  </label>
+<h1 class="judul">Jual tiket</h1>
+<p class="lead">Isi data pembeli. Tiketnya langsung terlihat dan total otomatis terhitung.</p>
 
-  <fieldset>
-    <legend>Hari</legend>
-    <div class="seg">
-      {% for h in hari_list %}
-      <label><input type="radio" name="hari" value="{{ h }}" {{ 'checked' if loop.first }}><span>{{ h }}</span></label>
-      {% endfor %}
+<div class="jual">
+  <form method="post" action="{{ url_for('jual') }}" id="form-jual">
+    <label class="isian">Nama pembeli
+      <input type="text" name="nama" required maxlength="60" autocomplete="off" autofocus placeholder="contoh: Budi Santoso">
+    </label>
+
+    <fieldset>
+      <legend>Hari</legend>
+      <div class="pilih">
+        {% for h in hari_list %}
+        <label><input type="radio" name="hari" value="{{ h }}" {{ 'checked' if loop.first }}><span>{{ h }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Sesi</legend>
+      <div class="pilih">
+        {% for s in sesi_list %}
+        <label><input type="radio" name="sesi" value="{{ s }}" {{ 'checked' if loop.first }}><span>{{ s }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Jenis tiket</legend>
+      <div class="pilih">
+        <label><input type="radio" name="jenis" value="Reguler" checked><span>Reguler</span></label>
+        <label class="emas"><input type="radio" name="jenis" value="VIP"><span>VIP<small>+{{ vip|rp }}, dapat 2 minuman</small></span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Jumlah tiket</legend>
+      <div class="langkah">
+        <button type="button" id="kurang" aria-label="Kurangi jumlah">-</button>
+        <input type="number" name="jumlah" id="jumlah" min="1" max="20" value="1" inputmode="numeric" aria-label="Jumlah tiket">
+        <button type="button" id="tambah" aria-label="Tambah jumlah">+</button>
+      </div>
+    </fieldset>
+
+    <button class="btn besar" type="submit">Simpan dan buat tiket</button>
+  </form>
+
+  <aside class="pratinjau" aria-label="Pratinjau tiket" aria-live="polite">
+    <div class="tkw">
+      <div class="tk" id="pv">
+        <div class="tk-atas">
+          <span class="lencana" role="img" aria-label="Logo"></span>
+          <div><b>Kopi One Pas</b><small>Episode 2</small></div>
+          <span class="pil reg" id="pv-jenis">Reguler</span>
+        </div>
+        <div class="tk-nama" id="pv-nama">Nama pembeli</div>
+        <div class="tk-detail" id="pv-detail">-</div>
+        <div class="tk-bawah"><span id="pv-rinci">-</span><b id="total">Rp0</b></div>
+      </div>
     </div>
-  </fieldset>
-
-  <fieldset>
-    <legend>Sesi</legend>
-    <div class="seg">
-      {% for s in sesi_list %}
-      <label><input type="radio" name="sesi" value="{{ s }}" {{ 'checked' if loop.first }}><span>{{ s }}</span></label>
-      {% endfor %}
-    </div>
-  </fieldset>
-
-  <fieldset>
-    <legend>Jenis tiket</legend>
-    <div class="seg">
-      <label><input type="radio" name="jenis" value="Reguler" checked><span>Reguler</span></label>
-      <label><input type="radio" name="jenis" value="VIP"><span>VIP (+{{ vip|rp }}, 2 minuman)</span></label>
-    </div>
-  </fieldset>
-
-  <fieldset>
-    <legend>Jumlah</legend>
-    <div class="stepper">
-      <button type="button" id="kurang" aria-label="Kurangi">-</button>
-      <input type="number" name="jumlah" id="jumlah" min="1" max="20" value="1" inputmode="numeric">
-      <button type="button" id="tambah" aria-label="Tambah">+</button>
-    </div>
-  </fieldset>
-
-  <div class="total" aria-live="polite">
-    <span id="rincian">-</span>
-    <b id="total">Rp0</b>
-  </div>
-  <button class="btn besar krem" type="submit">Simpan dan buat tiket</button>
-</form>
+    <p>Pratinjau. Kode tiket dibuat setelah disimpan.</p>
+  </aside>
+</div>
 {% endblock %}
 
 {% block scripts %}
@@ -56,18 +72,28 @@ const HARGA = {{ harga_map|tojson }};
 const VIP = {{ vip }};
 const f = document.getElementById('form-jual');
 const rp = n => 'Rp' + n.toLocaleString('id-ID');
-function hitung(){
+
+function hitung() {
   const hari = f.hari.value, sesi = f.sesi.value, jenis = f.jenis.value;
   const jml = Math.max(1, Math.min(20, parseInt(f.jumlah.value) || 1));
-  const dasar = HARGA[hari + '|' + sesi] ?? 0;
-  const satuan = dasar + (jenis === 'VIP' ? VIP : 0);
-  document.getElementById('rincian').textContent = jml + ' x ' + rp(satuan) + ' (' + hari + ', ' + sesi + ', ' + jenis + ')';
+  const satuan = (HARGA[hari + '|' + sesi] ?? 0) + (jenis === 'VIP' ? VIP : 0);
+  const nama = f.nama.value.trim();
+
+  document.getElementById('pv-nama').textContent = nama || 'Nama pembeli';
+  document.getElementById('pv-detail').textContent = hari + ', sesi ' + sesi.toLowerCase() + (jenis === 'VIP' ? ', termasuk 2 minuman' : '');
+  document.getElementById('pv-rinci').textContent = jml + ' tiket x ' + rp(satuan);
   document.getElementById('total').textContent = rp(satuan * jml);
+
+  const pil = document.getElementById('pv-jenis');
+  pil.textContent = jenis;
+  pil.className = 'pil ' + (jenis === 'VIP' ? 'vip' : 'reg');
+  document.getElementById('pv').classList.toggle('vip', jenis === 'VIP');
 }
+
 f.addEventListener('change', hitung);
 f.addEventListener('input', hitung);
-document.getElementById('kurang').onclick = () => { f.jumlah.value = Math.max(1, (parseInt(f.jumlah.value)||1) - 1); hitung(); };
-document.getElementById('tambah').onclick = () => { f.jumlah.value = Math.min(20, (parseInt(f.jumlah.value)||1) + 1); hitung(); };
+document.getElementById('kurang').onclick = () => { f.jumlah.value = Math.max(1, (parseInt(f.jumlah.value) || 1) - 1); hitung(); };
+document.getElementById('tambah').onclick = () => { f.jumlah.value = Math.min(20, (parseInt(f.jumlah.value) || 1) + 1); hitung(); };
 hitung();
 </script>
 {% endblock %}

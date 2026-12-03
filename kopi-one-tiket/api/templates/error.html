@@ -1,13 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Terjadi masalah{% endblock %}
 {% block content %}
-<h1>Database belum bisa diakses</h1>
-<div class="card">
-  <p>Periksa hal berikut:</p>
-  <p>1. SUPABASE_URL dan SUPABASE_SERVICE_KEY sudah benar.<br>
-     2. File schema.sql sudah dijalankan di SQL Editor Supabase.<br>
-     3. Proyek Supabase tidak sedang dijeda (paused).</p>
-  <p class="muted">Detail: {{ pesan }}</p>
-  <a class="btn" href="{{ url_for('jual_form') }}">Coba lagi</a>
-</div>
+<h1 class="judul">Database belum bisa diakses</h1>
+<p class="lead">Aplikasi tidak berhasil terhubung ke Supabase. Periksa tiga hal ini:</p>
+<ol style="padding-left:1.2rem;line-height:2">
+  <li>SUPABASE_URL dan SUPABASE_SERVICE_KEY sudah benar.</li>
+  <li>File schema.sql sudah dijalankan di SQL Editor Supabase.</li>
+  <li>Proyek Supabase tidak sedang dijeda (paused).</li>
+</ol>
+<hr class="garis-api">
+<p class="redup" style="word-break:break-word">Detail: {{ pesan }}</p>
+<a class="btn" href="{{ url_for('jual_form') }}">Coba lagi</a>
 {% endblock %}

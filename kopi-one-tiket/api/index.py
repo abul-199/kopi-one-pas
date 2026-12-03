@@ -16,7 +16,7 @@ except Exception:
     pass
 
 from flask import (Flask, Response, flash, redirect, render_template, request,
-                   session, url_for)
+                   send_from_directory, session, url_for)
 
 import db
 
@@ -71,6 +71,12 @@ def daftar_unik(rows, key):
         if r[key] not in seen:
             seen.append(r[key])
     return seen
+
+
+# ---------- file gambar ----------
+@app.get("/aset/<path:nama>")
+def aset(nama):
+    return send_from_directory(os.path.join(app.root_path, "aset"), nama, max_age=604800)
 
 
 # ---------- login ----------

@@ -1,15 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Masuk{% endblock %}
+{% block bodyclass %}halaman-masuk{% endblock %}
 {% block content %}
-<div class="login">
-  <h1>Kopi One<br>Season 2</h1>
-  <p class="muted">Sistem tiket panitia, SMKN 1 Lubuk Pakam.</p>
-  {% if belum_diatur %}<div class="flash err">ADMIN_PASSWORD belum diisi di environment variable.</div>{% endif %}
-  <form method="post" class="card">
-    <label>Password panitia
-      <input type="password" name="password" required autofocus autocomplete="current-password">
+<div class="masuk">
+  <h1 class="sr">Kopi One Pas Episode 2</h1>
+  <div class="panggung">
+    <img class="logo-besar" src="/aset/logo.webp" alt="Logo Kopi One Pas Episode 2: rubah bertopi di dalam lingkaran api" width="640" height="640">
+  </div>
+  <form method="post" class="form-masuk">
+    {% if belum_diatur %}<div class="kabar err">ADMIN_PASSWORD belum diisi di environment variable.</div>{% endif %}
+    <label class="isian">Password panitia
+      <input type="password" name="password" required autofocus autocomplete="current-password" placeholder="ketik di sini">
     </label>
-    <button class="btn besar" type="submit">Masuk</button>
+    <button class="btn besar" type="submit">Masuk ke loket</button>
+    <p class="kaki">Khusus panitia, SMKN 1 Lubuk Pakam</p>
   </form>
 </div>
 {% endblock %}

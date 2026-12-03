@@ -1,4 +1,4 @@
-# Aplikasi Tiket Kopi One Season 2 (SMKN 1 Lubuk Pakam)
+# Aplikasi Tiket Kopi One Pas Episode 2 (SMKN 1 Lubuk Pakam)
 
 Flask + Supabase, siap dipasang di Vercel.
 
